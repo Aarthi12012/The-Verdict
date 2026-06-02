@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎲 THE VERDICT</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            padding: 20px;
+        }
+
+        /* Fixed container dimensions prevent layout shifting */
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            width: 550px;
+            height: 640px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            color: #2d3748;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+
+        .deck-counter {
+            font-size: 0.85rem;
+            background: #edf2f7;
+            color: #4a5568;
+            padding: 4px 12px;
+            border-radius: 20px;
+            align-self: center;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Locked text area box prevents text changes from stretching the screen */
+        .mission-box {
+            background: #fffaf0;
+            border: 3px dashed #f6ad55;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            height: 140px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto; 
+            margin-top: 15px;
+        }
+
+        .mission-text {
+            font-size: 1.35rem;
+            font-weight: bold;
+            color: #2d3748;
+            line-height: 1.5;
+        }
+
+        /* Navigation Button Structure Container */
+        .nav-container {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .btn {
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-back {
+            background: #a0aec0;
+            box-shadow: 0 4px 10px rgba(160, 174, 192, 0.4);
+            flex: 2;
+        }
+
+        .nav-back:hover {
+            background: #718096;
+        }
+
+        .nav-back:disabled {
+            background: #e2e8f0;
+            color: #cbd5e0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .nav-next {
+            background: #ff6b6b;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.3);
+            flex: 5;
+        }
+
+        .nav-next:hover {
+            background: #fa5252;
+        }
+
+        /* Fixed Timer Section */
+        .timer-container {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+            height: 160px; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-top: 15px;
+            visibility: hidden; 
+        }
+
+        .timer-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .timer-display {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #e53e3e;
+            font-family: monospace;
+            margin: 5px 0;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .timer-btn {
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            flex: 1;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+        }
+
+        #timerBtn {
+            background: #3182ce;
+        }
+
+        #timerBtn:hover {
+            background: #2b6cb0;
+        }
+
+        /* Flashing warning style specifically for silencing the alarm */
+        #timerBtn.alarm-active {
+            background: #e53e3e;
+            animation: pulse 0.6s infinite alternate;
+        }
+
+        #timerBtn.alarm-active:hover {
+            background: #c53030;
+        }
+
+        #resetBtn {
+            background: #4a5568;
+        }
+
+        #resetBtn:hover {
+            background: #2d3748;
+        }
+
+        @keyframes pulse {
+            from { opacity: 1; }
+            to { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div>
+            <h1>⚖️ THE VERDICT</h1>
+            <p class="subtitle">Face your randomized challenges. No escape!</p>
+            <div id="deckCounter" class="deck-counter">Missions Faced: 0 / 50</div>
+        </div>
+
+        <div class="mission-box">
+            <p id="missionDisplay" class="mission-text">Are you ready to receive your first sentence? Click below...</p>
+        </div>
+
+        <div class="nav-container">
+            <button id="backBtn" class="btn nav-back" onclick="goBackward()" disabled>◀️ Back</button>
+            <button id="nextBtn" class="btn nav-next" onclick="goForward()">✨ Hear The Verdict ▶️</button>
+        </div>
+
+        <div id="timerContainer" class="timer-container">
+            <div class="timer-title">⏱️ Countdown to Execution</div>
+            <div id="timerDisplay" class="timer-display">00:00</div>
+            
+            <div class="timer-controls">
+                <button id="timerBtn" class="timer-btn" onclick="toggleTimer()">Start Timer</button>
+                <button id="resetBtn" class="timer-btn" onclick="resetTimer()">Restart From Start</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const masterMissionsList = [
+            { text: "✏️ Draw a dragon in 30 seconds!", time: 30 },
+            { text: "🗣️ Learn 3 words in a new language in 50 seconds!", time: 50 },
+            { text: "💃 Dance like no one is watching for 15 seconds!", time: 15 },
+            { text: "🦁 Balance on one foot and roar like a lion for 10 seconds!", time: 10 },
+            { text: "🛋️ The floor is lava! Escape to safety in 20 seconds!", time: 20 },
+            { text: "🥔 Stare at a wall and pretend you are a potato for 45 seconds.", time: 45 },
+            { text: "🤖 Give a 30-second speech about your favorite food like a robot!", time: 30 },
+            { text: "👀 Try not to blink for 15 seconds!", time: 15 },
+            { text: "🦖 Do your best impression of a T-Rex hunting for 20 seconds!", time: 20 },
+            { text: "🛸 Speak in an alien language out loud for 30 seconds!", time: 30 },
+            { text: "🧘 Try to hold a perfect tree yoga pose for 40 seconds!", time: 40 },
+            { text: "🎵 Hum the theme song of your favorite movie for 30 seconds!", time: 30 },
+            { text: "🏃 Run in place in super slow motion for 45 seconds!", time: 45 },
+            { text: "🪵 Act exactly like a frozen statue for 25 seconds!", time: 25 },
+            { text: "📱 Put your phone on your head and balance it for 15 seconds!", time: 15 },
+            { text: "🦧 Do your best monkey impression for 10 seconds!", time: 10 },
+            { text: "🧼 Pretend your hands are magnetic and stuck together for 20 seconds!", time: 20 },
+            { text: "🐱 Meow at the end of every sentence you speak for 60 seconds!", time: 60 },
+            { text: "🛏️ Do 10 jumping jacks in 15 seconds!", time: 15 },
+            { text: "👻 Tell a spooky ghost story in exactly 45 seconds!", time: 45 },
+            { text: "🥷 Pretend to be a stealthy ninja sneaking across the room for 30 seconds!", time: 30 },
+            { text: "🧊 Act like you are holding an ice cube that is burning hot for 15 seconds!", time: 15 },
+            { text: "🧼 Write your name in the air using only your nose in 20 seconds!", time: 20 },
+            { text: "👏 Clap your hands to the beat of an imaginary song for 15 seconds!", time: 15 },
+            { text: "🎭 Laugh out loud like a cartoon supervillain for 15 seconds!", time: 15 },
+            { text: "⏰ Whisper everything you say for the next 45 seconds!", time: 45 },
+            { text: "👑 Give a grand royal speech to your imaginary subjects for 30 seconds!", time: 30 },
+            { text: "🐟 Make your best fish face and hold it for 20 seconds!", time: 20 },
+            { text: "🥞 Describe breakfast without using the letter 'E' in 40 seconds!", time: 40 },
+            { text: "🐦 Flap your wings and pretend you are a bird trying to fly for 15 seconds!", time: 15 },
+            { text: "🎻 Play a highly dramatic air-violin solo for 30 seconds!", time: 30 },
+            { text: "🏋️ Do imaginary heavy weightlifting and grunt loudly for 25 seconds!", time: 25 },
+            { text: "🤠 Speak in a loud cowboy accent for the next 50 seconds!", time: 50 },
+            { text: "🧙‍♂️ Cast a magical spell on an object and describe it for 30 seconds!", time: 30 },
+            { text: "🦀 Do a crab walk backwards for 15 seconds!", time: 15 },
+            { text: "🍿 Describe a complex movie plot badly in 30 seconds!", time: 30 },
+            { text: "🦈 Pretend you are swimming away from a shark for 20 seconds!", time: 20 },
+            { text: "😴 Fake a loud yawn every 5 seconds for the next 30 seconds!", time: 30 },
+            { text: "🕵️‍♂️ Inspect a random object like a professional detective for 40 seconds!", time: 40 },
+            { text: "🐧 Walk exactly like a clumsy penguin for 25 seconds!", time: 25 },
+            { text: "🎸 Play an intense rock guitar solo on an air-guitar for 30 seconds!", time: 30 },
+            { text: "🎈 Act like a balloon inflating and popping over 20 seconds!", time: 20 },
+            { text: "🍕 Argue why pineapple does or doesn't belong on pizza for 45 seconds!", time: 45 },
+            { text: "🥊 Shadowbox an imaginary monster for 15 seconds!", time: 15 },
+            { text: "🦁 Give your loudest, most fierce animal roar for 5 seconds!", time: 5 },
+            { text: "📣 Sell an ordinary pen like an intense infomercial host for 60 seconds!", time: 60 },
+            { text: "🌀 Stare at your hand and pretend it's changing colors for 15 seconds!", time: 15 },
+            { text: "🍦 Describe ice cream using only dramatic poetry for 30 seconds!", time: 30 },
+            { text: "🏎️ Make race car noises while driving an imaginary wheel for 15 seconds!", time: 15 },
+            { text: "🥳 Sing 'Happy Birthday' in an extreme opera style for 30 seconds!", time: 30 }
+        ];
+
+        let trackingDeck = [];
+        let historyLog = [];      
+        let activeHistoryIndex = -1; 
+
+        let countdown;
+        let originalTime = 0; 
+        let timeLeft = 0;     
+        let isTimerRunning = false;
+        let isAlarmRinging = false; 
+        
+        let audioCtx = null;
+        let alarmIntervalToken = null;
+
+        function shuffleDeck() {
+            trackingDeck = [...masterMissionsList];
+            for (let i = trackingDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [trackingDeck[i], trackingDeck[j]] = [trackingDeck[j], trackingDeck[i]];
+            }
+        }
+
+        shuffleDeck();
+
+        function playChimeTone(pitch, duration) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.log("Audio contextual trigger awaiting user interaction.");
+            }
+        }
+
+        function startRingtoneAlarm() {
+            stopRingtoneAlarm(); 
+            isAlarmRinging = true;
+            
+            const timerBtn = document.getElementById('timerBtn');
+            timerBtn.innerText = "🛑 Silence Alarm";
+            timerBtn.classList.add('alarm-active');
+
+            let cycles = 0;
+            const runPattern = () => {
+                if (cycles >= 5) { 
+                    cleanAlarmState();
+                    return;
+                }
+                playChimeTone(880, 0.15); 
+                setTimeout(() => playChimeTone(1109, 0.15), 120); 
+                setTimeout(() => playChimeTone(880, 0.15), 240);
+                setTimeout(() => playChimeTone(1318, 0.25), 360); 
+                cycles++;
+            };
+            runPattern();
+            alarmIntervalToken = setInterval(runPattern, 1200); 
+        }
+
+        function stopRingtoneAlarm() {
+            if (alarmIntervalToken) {
+                clearInterval(alarmIntervalToken);
+                alarmIntervalToken = null;
+            }
+            isAlarmRinging = false;
+        }
+
+        function cleanAlarmState() {
+            stopRingtoneAlarm();
+            const timerBtn = document.getElementById('timerBtn');
+            timerBtn.innerText = "Start Timer";
+            timerBtn.classList.remove('alarm-active');
+        }
+
+        function updateDisplayCard(missionObject) {
+            clearInterval(countdown);
+            isTimerRunning = false;
+            cleanAlarmState();
+            
+            document.getElementById('missionDisplay').innerText = missionObject.text;
+            document.getElementById('backBtn').disabled = (activeHistoryIndex <= 0);
+
+            const timerContainer = document.getElementById('timerContainer');
+            if (missionObject.time > 0) {
+                originalTime = missionObject.time; 
+                timeLeft = originalTime;
+                document.getElementById('timerDisplay').innerText = formatTime(timeLeft);
+                timerContainer.style.visibility = "visible"; 
+            } else {
+                timerContainer.style.visibility = "hidden";  
+            }
+        }
+
+        function goForward() {
+            if (activeHistoryIndex < historyLog.length - 1) {
+                activeHistoryIndex++;
+                updateDisplayCard(historyLog[activeHistoryIndex]);
+                return;
+            }
+
+            if (trackingDeck.length === 0) {
+                shuffleDeck();
+            }
+
+            const cleanMission = trackingDeck.pop();
+            historyLog.push(cleanMission);
+            activeHistoryIndex = historyLog.length - 1;
+
+            document.getElementById('deckCounter').innerText = `Missions Faced: ${historyLog.length}`;
+            updateDisplayCard(cleanMission);
+        }
+
+        function goBackward() {
+            if (activeHistoryIndex > 0) {
+                activeHistoryIndex--;
+                updateDisplayCard(historyLog[activeHistoryIndex]);
+            }
+        }
+
+        function toggleTimer() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            if (isAlarmRinging) {
+                cleanAlarmState();
+                timeLeft = originalTime; 
+                document.getElementById('timerDisplay').innerText = formatTime(timeLeft);
+                return;
+            }
+
+            if (isTimerRunning) {
+                clearInterval(countdown);
+                document.getElementById('timerBtn').innerText = "Resume";
+                isTimerRunning = false;
+            } else {
+                if (timeLeft <= 0) return; 
+                
+                isTimerRunning = true;
+                document.getElementById('timerBtn').innerText = "Pause";
+                
+                countdown = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timerDisplay').innerText = formatTime(timeLeft);
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(countdown);
+                        document.getElementById('timerDisplay').innerText = "⏰ Time's Up!";
+                        isTimerRunning = false;
+                        startRingtoneAlarm(); 
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(countdown);
+            isTimerRunning = false;
+            cleanAlarmState();
+            timeLeft = originalTime; 
+            document.getElementById('timerDisplay').innerText = formatTime(timeLeft);
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+    </script>
+</body>
+</html>
